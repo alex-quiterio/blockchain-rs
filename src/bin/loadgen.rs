@@ -172,11 +172,8 @@ impl Load {
         let to = (from + 1 + rand::random_range(0..wallets.len() - 1)) % wallets.len();
         let amount = rand::random_range(1..=3);
         // About half pay no fee, the rest pay up to MAX_FEE.
-        let fee = if rand::random::<bool>() {
-            0
-        } else {
-            rand::random_range(0..=self.config.max_fee)
-        };
+        let fee =
+            if rand::random::<bool>() { 0 } else { rand::random_range(0..=self.config.max_fee) };
         let to = wallets[to].address.clone();
         let wallet = &mut wallets[from];
         let (amount, fee) = (Coins::new(amount), Coins::new(fee));
