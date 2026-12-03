@@ -21,7 +21,6 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use ed25519_dalek::SigningKey;
-use rand::rngs::OsRng;
 use reqwest::Client;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -110,7 +109,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let wallets = (0..config.wallets)
         .map(|i| {
-            let key = SigningKey::generate(&mut OsRng);
+            let key = SigningKey::generate(&mut rand::rng());
             Wallet { address: Address::of(&key), key, home: i % config.nodes.len(), nonce: 0 }
         })
         .collect();
@@ -169,14 +168,14 @@ impl Load {
     /// A random transfer between two of our wallets, signed now with the sender's next nonce.
     fn next_transaction(&self) -> (Transaction, usize) {
         let mut wallets = self.wallets.lock().unwrap();
-        let from = rand::random::<usize>() % wallets.len();
-        let to = (from + 1 + rand::random::<usize>() % (wallets.len() - 1)) % wallets.len();
-        let amount = 1 + rand::random::<u64>() % 3;
+        let from = rand::random_range(0..wallets.len());
+        let to = (from + 1 + rand::random_range(0..wallets.len() - 1)) % wallets.len();
+        let amount = rand::random_range(1..=3);
         // About half pay no fee, the rest pay up to MAX_FEE.
         let fee = if rand::random::<bool>() {
             0
         } else {
-            rand::random::<u64>() % (self.config.max_fee + 1)
+            rand::random_range(0..=self.config.max_fee)
         };
         let to = wallets[to].address.clone();
         let wallet = &mut wallets[from];
@@ -226,7 +225,7 @@ impl Load {
         ticker.tick().await;
         loop {
             ticker.tick().await;
-            let node = rand::random::<usize>() % self.config.nodes.len();
+            let node = rand::random_range(0..self.config.nodes.len());
             let _ = self.add_block(node, None).await;
         }
     }
@@ -237,7 +236,7 @@ impl Load {
         let base = &self.config.nodes[node];
         let (address, secret) = {
             let wallets = self.wallets.lock().unwrap();
-            let pick = wallet.unwrap_or_else(|| rand::random::<usize>() % wallets.len());
+            let pick = wallet.unwrap_or_else(|| rand::random_range(0..wallets.len()));
             let w = &wallets[pick];
             (w.address.to_string(), hex::encode(w.key.to_bytes()))
         };

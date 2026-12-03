@@ -15,7 +15,6 @@ pub(crate) use hash::sha256_type;
 pub use signature::Signature;
 
 use ed25519_dalek::{Signature as Ed25519Signature, Signer, SigningKey, Verifier, VerifyingKey};
-use rand::rngs::OsRng;
 use sha2::{Digest, Sha256};
 
 pub fn sha256_hex(data: &[u8]) -> String {
@@ -24,7 +23,7 @@ pub fn sha256_hex(data: &[u8]) -> String {
 
 /// Returns `(address, secret_key)`, both hex.
 pub fn generate_keypair() -> (String, String) {
-    let key = SigningKey::generate(&mut OsRng);
+    let key = SigningKey::generate(&mut rand::rng());
     (hex::encode(key.verifying_key().to_bytes()), hex::encode(key.to_bytes()))
 }
 
