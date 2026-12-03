@@ -1,7 +1,7 @@
 # Builds one node. docker-compose.yml runs three of them as a network.
 
 # The web UI: built from web/ into public/, the pages, their scripts and their styles.
-FROM node:24-slim AS web
+FROM node:26-slim AS web
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci

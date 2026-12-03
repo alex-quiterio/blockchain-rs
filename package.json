@@ -4,7 +4,7 @@
   "description": "The node's web UI: TypeScript in web/src, built into public/.",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "build": "tsc -p web && node web/scripts/finish_build.ts",
@@ -16,7 +16,7 @@
     "format:check": "prettier --check \"web/**/*.{ts,css,json}\""
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.11",
     "prettier": "3.10.1",
     "typescript": "7.0.2"
   }
