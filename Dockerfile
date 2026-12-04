@@ -8,7 +8,7 @@ RUN npm ci
 COPY web web
 RUN npm run build
 
-FROM rust:1.88-slim AS build
+FROM rust:1.100-slim-bookworm AS build
 WORKDIR /app
 # There's no .git inside the build context, so the commit comes in as an argument.
 ARG GIT_COMMIT=unknown
